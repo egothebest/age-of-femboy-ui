@@ -1,0 +1,101 @@
+local SimpleUI={};local T=game:GetService("TweenService");local U=game:GetService("UserInputService");local C=game:GetService("CoreGui")
+function SimpleUI:Notify(tl,tx,dur)
+	dur=dur or 2.5;local s=Instance.new("ScreenGui",C);s.Name="Note"
+	local f=Instance.new("Frame",s);f.Size=UDim2.fromOffset(250,60);f.Position=UDim2.new(1,20,1,-80);f.BackgroundColor3=Color3.fromRGB(30,30,30);f.BorderSizePixel=0;Instance.new("UICorner",f).CornerRadius=UDim.new(0,6)
+	local ttl=Instance.new("TextLabel",f);ttl.Size=UDim2.new(1,-10,0,20);ttl.Position=UDim2.new(0,5,0,5);ttl.BackgroundTransparency=1;ttl.Text=tl;ttl.TextColor3=Color3.new(1,1,1);ttl.Font=Enum.Font.GothamBold;ttl.TextScaled=true
+	local b=Instance.new("TextLabel",f);b.Size=UDim2.new(1,-10,1,-30);b.Position=UDim2.new(0,5,0,25);b.BackgroundTransparency=1;b.Text=tx;b.TextColor3=Color3.fromRGB(.8,.8,.8);b.Font=Enum.Font.Gotham;b.TextScaled=true;b.TextWrapped=true
+	T:Create(f,TweenInfo.new(.5,Enum.EasingStyle.Back),{Position=UDim2.new(1,-260,1,-80)}):Play()
+	task.wait(dur)
+	T:Create(f,TweenInfo.new(.5,Enum.EasingStyle.Back),{Position=UDim2.new(1,20,1,-80)}):Play();task.wait(.5);s:Destroy()
+end
+function SimpleUI:Window(name)
+	local scr=Instance.new("ScreenGui",C);scr.Name=name
+	local main=Instance.new("Frame",scr);main.Size=UDim2.new(0,620,0,440);main.Position=UDim2.new(.5,-310,.5,-220);main.BackgroundColor3=Color3.fromRGB(25,25,25);main.BorderSizePixel=0;Instance.new("UICorner",main).CornerRadius=UDim.new(0,8)
+	local top=Instance.new("Frame",main);top.Size=UDim2.new(1,0,0,42);top.BackgroundColor3=Color3.fromRGB(34,34,34);top.BorderSizePixel=0;Instance.new("UICorner",top).CornerRadius=UDim.new(0,8)
+	top:Clone().Parent=top;top:FindFirstChildOfClass("Frame").Size=UDim2.new(1,0,1,1);top:FindFirstChildOfClass("Frame").Position=UDim2.new(0,0,1,-1);top:FindFirstChildOfClass("Frame").BackgroundColor3=top.BackgroundColor3;top:FindFirstChildOfClass("Frame").ZIndex=0
+	local ttl=Instance.new("TextLabel",top);ttl.Size=UDim2.new(1,-120,1,0);ttl.Position=UDim2.new(0,12,0,0);ttl.BackgroundTransparency=1;ttl.Text=name;ttl.TextColor3=Color3.new(1,1,1);ttl.Font=Enum.Font.GothamBold;ttl.TextScaled=true;ttl.TextXAlignment=Enum.TextXAlignment.Left
+	local min=Instance.new("TextButton",top);min.Size=UDim2.fromOffset(30,30);min.Position=UDim2.new(1,-70,0,6);min.BackgroundTransparency=1;min.Text="–";min.TextColor3=Color3.new(1,1,1);min.Font=Enum.Font.GothamBold;min.TextScaled=true
+	local close=Instance.new("TextButton",top);close.Size=UDim2.fromOffset(30,30);close.Position=UDim2.new(1,-36,0,6);close.BackgroundTransparency=1;close.Text="×";close.TextColor3=Color3.new(1,1,1);close.Font=Enum.Font.GothamBold;close.TextScaled=true
+	local tabList=Instance.new("Frame",main);tabList.Size=UDim2.new(0,150,1,-42);tabList.Position=UDim2.new(0,0,0,42);tabList.BackgroundColor3=Color3.fromRGB(20,20,20);tabList.BorderSizePixel=0
+	local listLay=Instance.new("UIListLayout",tabList);listLay.Padding=UDim.new(0,6);listLay.SortOrder=Enum.SortOrder.LayoutOrder
+	local content=Instance.new("Frame",main);content.Size=UDim2.new(1,-150,1,-42);content.Position=UDim2.new(0,150,0,42);content.BackgroundTransparency=1;content.ClipsDescendants=true
+	local tabs={};local curTab=nil;local minimised=false;local drag,offset
+	local win={}
+	function win:Tab(tabName)
+		local btn=Instance.new("TextButton",tabList);btn.Size=UDim2.new(1,-12,0,36);btn.BackgroundTransparency=1;btn.Text=tabName;btn.Font=Enum.Font.Gotham;btn.TextColor3=Color3.new(1,1,1);btn.TextXAlignment=Enum.TextXAlignment.Left
+		local pad=Instance.new("UIPadding",btn);pad.PaddingLeft=UDim.new(0,12)
+		local frame=Instance.new("ScrollingFrame",content);frame.Size=UDim2.new(1,0,1,0);frame.BackgroundTransparency=1;frame.ScrollBarThickness=0;frame.Visible=false
+		local lay=Instance.new("UIListLayout",frame);lay.Padding=UDim.new(0,8);lay.SortOrder=Enum.SortOrder.LayoutOrder
+		table.insert(tabs,{btn=btn,frame=frame})
+		if not curTab then curTab=tabs[1];frame.Visible=true;btn.TextTransparency=.5 end
+		btn.MouseButton1Click:Connect(function()
+			for _,v in ipairs(tabs) do v.frame.Visible=false;v.btn.TextTransparency=0 end
+			frame.Visible=true;btn.TextTransparency=.5;curTab=tabs[table.find(tabs,{btn=btn,frame=frame})]
+		end)
+		local tab={}
+		function tab:Button(txt,callback)
+			local b=Instance.new("TextButton",frame);b.Size=UDim2.new(1,-12,0,36);b.BackgroundColor3=Color3.fromRGB(35,35,35);b.BorderSizePixel=0;b.Text=txt;b.Font=Enum.Font.Gotham;b.TextColor3=Color3.new(1,1,1)
+			Instance.new("UICorner",b).CornerRadius=UDim.new(0,6)
+			b.MouseButton1Click:Connect(function() local s,e=pcall(callback) if not s then SimpleUI:Notify("Callback Error",tostring(e),2) end end)
+			b.MouseEnter:Connect(function() T:Create(b,TweenInfo.new(.2),{BackgroundColor3=Color3.fromRGB(50,50,50)}):Play() end)
+			b.MouseLeave:Connect(function() T:Create(b,TweenInfo.new(.2),{BackgroundColor3=Color3.fromRGB(35,35,35)}):Play() end)
+		end
+		function tab:Toggle(txt,default,callback)
+			default=default or false
+			local f=Instance.new("Frame",frame);f.Size=UDim2.new(1,-12,0,36);f.BackgroundColor3=Color3.fromRGB(35,35,35);f.BorderSizePixel=0;Instance.new("UICorner",f).CornerRadius=UDim.new(0,6)
+			local l=Instance.new("TextLabel",f);l.Size=UDim2.new(1,-44,1,0);l.Position=UDim2.new(0,8,0,0);l.BackgroundTransparency=1;l.Text=txt;l.TextColor3=Color3.new(1,1,1);l.Font=Enum.Font.Gotham;l.TextScaled=true;l.TextXAlignment=Enum.TextXAlignment.Left
+			local t=Instance.new("TextButton",f);t.Size=UDim2.fromOffset(28,28);t.Position=UDim2.new(1,-32,0,4);t.BackgroundColor3=Color3.fromRGB(100,100,100);t.BorderSizePixel=0;t.Text="";Instance.new("UICorner",t).CornerRadius=UDim.new(0,6)
+			local on=default; local function refresh() t.BackgroundColor3=on and Color3.fromRGB(0,170,255) or Color3.fromRGB(100,100,100) end; refresh()
+			t.MouseButton1Click:Connect(function() on=not on; refresh(); local s,e=pcall(callback,on) if not s then SimpleUI:Notify("Callback Error",tostring(e),2) end end)
+		end
+		function tab:Slider(txt,min,max,start,callback)
+			local f=Instance.new("Frame",frame);f.Size=UDim2.new(1,-12,0,48);f.BackgroundColor3=Color3.fromRGB(35,35,35);f.BorderSizePixel=0;Instance.new("UICorner",f).CornerRadius=UDim.new(0,6)
+			local l=Instance.new("TextLabel",f);l.Size=UDim2.new(1,-10,0,20);l.Position=UDim2.new(0,5,0,2);l.BackgroundTransparency=1;l.Text=txt..": "..start;l.TextColor3=Color3.new(1,1,1);l.Font=Enum.Font.Gotham;l.TextScaled=true
+			local bar=Instance.new("Frame",f);bar.Size=UDim2.new(1,-10,0,10);bar.Position=UDim2.new(0,5,0,30);bar.BackgroundColor3=Color3.fromRGB(20,20,20);bar.BorderSizePixel=0;Instance.new("UICorner",bar).CornerRadius=UDim.new(0,5)
+			local prog=Instance.new("Frame",bar);prog.Size=UDim2.new((start-min)/(max-min),0,1,0);prog.BackgroundColor3=Color3.fromRGB(0,170,255);prog.BorderSizePixel=0;Instance.new("UICorner",prog).CornerRadius=UDim.new(0,5)
+			local drag=Instance.new("TextButton",bar);drag.Size=UDim2.new(1,0,1,0);drag.BackgroundTransparency=1;drag.Text=""
+			local val=start
+			drag.MouseButton1Down:Connect(function()
+				local c;c=U.InputChanged:Connect(function(i) if i.UserInputType==Enum.UserInputType.MouseMovement then
+					local pct=math.clamp((U:GetMouseLocation().X-bar.AbsolutePosition.X)/bar.AbsoluteSize.X,0,1)
+					val=math.floor(min+pct*(max-min)+.5)
+					prog.Size=UDim2.new(pct,0,1,0);l.Text=txt..": "..val
+					local s,e=pcall(callback,val) if not s then SimpleUI:Notify("Callback Error",tostring(e),2) end
+				end end)
+				local e;e=U.InputEnded:Connect(function(i) if i.UserInputType==Enum.UserInputType.MouseButton1 then c:Disconnect();e:Disconnect() end end)
+			end)
+		end
+		function tab:Label(txt)
+			local f=Instance.new("Frame",frame);f.Size=UDim2.new(1,-12,0,24);f.BackgroundTransparency=1
+			local l=Instance.new("TextLabel",f);l.Size=UDim2.new(1,0,1,0);l.BackgroundTransparency=1;l.Text=txt;l.TextColor3=Color3.new(.9,.9,.9);l.Font=Enum.Font.Gotham;l.TextScaled=true;l.TextXAlignment=Enum.TextXAlignment.Left
+		end
+		return tab
+	end
+	close.MouseButton1Click:Connect(function() scr:Destroy() end)
+	min.MouseButton1Click:Connect(function()
+		if minimised then
+			min.Text="–";T:Create(main,TweenInfo.new(.3,Enum.EasingStyle.Quint),{Size=UDim2.new(0,620,0,440)}):Play()
+			tabList.Visible=true;content.Visible=true;minimised=false
+		else
+			min.Text="□";T:Create(main,TweenInfo.new(.3,Enum.EasingStyle.Quint),{Size=UDim2.new(0,620,0,42)}):Play()
+			tabList.Visible=false;content.Visible=false;minimised=true
+		end
+	end)
+	main.InputBegan:Connect(function(i)
+		if i.UserInputType==Enum.UserInputType.MouseButton1 then
+			drag=true
+			offset=Vector2.new(i.Position.X,i.Position.Y)-Vector2.new(main.AbsolutePosition.X,main.AbsolutePosition.Y)
+		end
+	end)
+	U.InputChanged:Connect(function(i)
+		if drag and i.UserInputType==Enum.UserInputType.MouseMovement then
+			main.Position=UDim2.new(0,i.Position.X-offset.X,0,i.Position.Y-offset.Y)
+		end
+	end)
+	U.InputEnded:Connect(function(i)
+		if i.UserInputType==Enum.UserInputType.MouseButton1 then drag=false end
+	end)
+	return win
+end
+local UI = SimpleUI:Window("Age Of Femboys V2")
+SimpleUI:Notify("Age Of Femboys V2 Loaded)")
